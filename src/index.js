@@ -1,26 +1,27 @@
+// server.js
+require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const dotenv = require("dotenv");
+const connectDB = require("./config/db");
 const salesRoutes = require("./routes/salesRoutes");
-const filterOptions = require("./routes/filterOptions");
-
-dotenv.config();
+const filterRoutes = require("./routes/filterOptions");
 
 const app = express();
-const PORT = process.env.PORT || 4000;
 
 app.use(cors());
 app.use(express.json());
 
+connectDB();
+
 app.use("/api/sales", salesRoutes);
-app.use("/api", filterOptions);
+app.use("/api/filter", filterRoutes);
 
-
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ message: "Internal server error" });
+app.get("/", (req, res) => {
+  res.send("TruEstate Backend API is running");
 });
 
+const PORT = process.env.PORT || 4000;
+
 app.listen(PORT, () => {
-  console.log(`Backend running on http://localhost:${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });

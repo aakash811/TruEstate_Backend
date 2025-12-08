@@ -1,82 +1,39 @@
+// src/routes/filterOptions.js
 const express = require("express");
-const sqlite3 = require("sqlite3").verbose();
 const router = express.Router();
+const Sale = require("../models/Sale");
 
-const db = new sqlite3.Database("./sales.db");
-
-// Helper to get unique values
-function getDistinct(columnName) {
-  return new Promise((resolve, reject) => {
-    db.all(
-      `SELECT DISTINCT ${columnName} FROM sales 
-       WHERE ${columnName} IS NOT NULL AND ${columnName} != ''`,
-      [],
-      (err, rows) => {
-        if (err) return reject(err);
-        resolve(rows.map(r => r[columnName]));
-      }
-    );
-  });
-}
-
-async function getDistinctTags() {
-  return new Promise((resolve, reject) => {
-    db.all(
-      `SELECT DISTINCT tags FROM sales 
-       WHERE tags IS NOT NULL AND tags != ''`,
-      [],
-      (err, rows) => {
-        if (err) return reject(err);
-
-        const tagSet = new Set();
-
-        rows.forEach(row => {
-          let raw = row.tags;
-
-          try {
-            if (raw.startsWith("[") && raw.endsWith("]")) {
-              const parsed = JSON.parse(raw);
-              parsed.forEach(t => tagSet.add(t.trim()));
-            } else {
-              raw.split(",")
-                .map(t => t.replace(/"/g, "").trim())
-                .forEach(tag => tagSet.add(tag));
-            }
-          } catch (e) {
-            raw.split(",")
-              .map(t => t.replace(/"/g, "").trim())
-              .forEach(tag => tagSet.add(tag));
-          }
-        });
-
-        resolve([...tagSet].sort());
-      }
-    );
-  });
-}
-
-
-
-router.get("/filter", async (req, res) => {
+router.get("/", async (req, res) => {
   try {
-    const regions = await getDistinct("customerRegion");
-    const genders = await getDistinct("gender");
-    const categories = await getDistinct("productCategory");
-    const tags = await getDistinctTags();
-    console.log("Tags:", tags);
-    const paymentMethods = await getDistinct("paymentMethod");
+    const regions = await Sale.distinct("Customer Region");
+    const genders = await Sale.distinct("Gender");
+    const categories = await Sale.distinct("Product Category");
+    const paymentMethods = await Sale.distinct("Payment Method");
 
-    res.json({
-      regions,
-      genders,
-      categories,
-      tags,
-      paymentMethods
+    const rawTags = await Sale.distinct("Tags");
+    const tagSet = new Set();
+
+    rawTags.forEach((t) => {
+      if (!t) return;
+      t.split(",")
+        .map((x) => x.trim())
+        .forEach((x) => {
+          if (x) tagSet.add(x);
+        });
     });
 
+    const tags = Array.from(tagSet).sort();
+
+    res.json({
+      regions: regions.filter(Boolean).sort(),
+      genders: genders.filter(Boolean).sort(),
+      categories: categories.filter(Boolean).sort(),
+      tags,
+      paymentMethods: paymentMethods.filter(Boolean).sort(),
+    });
   } catch (err) {
-    console.log("Filter error:", err);
-    res.status(500).json({ error: "Failed to load filter options" });
+    console.error("Error fetching filter options:", err);
+    res.status(500).json({ error: "Internal Server Error" });
   }
 });
 

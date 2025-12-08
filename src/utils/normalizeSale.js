@@ -1,0 +1,32 @@
+// src/utils/normalizeSale.js
+module.exports = function normalizeSale(doc) {
+  return {
+    id: doc._id,
+    transactionId: doc["Transaction ID"],
+    date: doc.Date,
+    customerId: doc["Customer ID"],
+    customerName: doc["Customer Name"],
+    phoneNumber: doc["Phone Number"],
+    gender: doc.Gender,
+    age: doc.Age,
+    customerRegion: doc["Customer Region"],
+    customerType: doc["Customer Type"],
+    productId: doc["Product ID"],
+    productName: doc["Product Name"],
+    brand: doc.Brand,
+    productCategory: doc["Product Category"],
+    tags: doc.Tags ? doc.Tags.split(",").map((t) => t.trim()) : [],
+    quantity: doc.Quantity,
+    pricePerUnit: doc["Price per Unit"],
+    discountPercentage: doc["Discount Percentage"],
+    totalAmount: doc["Total Amount"],
+    finalAmount: doc["Final Amount"],
+    paymentMethod: doc["Payment Method"],
+    orderStatus: doc["Order Status"],
+    deliveryType: doc["Delivery Type"],
+    storeId: doc["Store ID"],
+    storeLocation: doc["Store Location"],
+    salespersonId: doc["Salesperson ID"],
+    employeeName: doc["Employee Name"],
+  };
+};
