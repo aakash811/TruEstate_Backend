@@ -1,4 +1,4 @@
 node_modules
 .env
 sales.db
-truestate_assignment_dataset.csv
+src/data/truestate_assignment_dataset.csv
